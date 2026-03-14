@@ -1,0 +1,12 @@
+package com.example.group5.repositpry;
+
+import com.example.group5.entity.UniversityMajor;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface UniversityMajorRepository extends JpaRepository<UniversityMajor,Long> {
+    List<UniversityMajor> findByCareerIdAndScoreRequiredLessThanEqual(Long careerId, Double required);
+}
