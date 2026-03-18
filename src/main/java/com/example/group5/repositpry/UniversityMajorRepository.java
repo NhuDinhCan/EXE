@@ -9,4 +9,8 @@ import java.util.List;
 @Repository
 public interface UniversityMajorRepository extends JpaRepository<UniversityMajor,Long> {
     List<UniversityMajor> findByCareerIdAndScoreRequiredLessThanEqual(Long careerId, Double required);
+    List<UniversityMajor> findByCareerIdAndScoreRequiredLessThanEqualOrderByScoreRequiredDesc(
+            Long careerId,
+            Double score
+    );
 }

@@ -16,16 +16,24 @@ public class UniversityService {
 
     public List<UniversityResponseDTO> suggestUniversity(UniversityRequestDTO request) {
 
-        List<UniversityMajor> list = universityMajorRepository.findByCareerIdAndScoreRequiredLessThanEqual(
-                request.getCareerId(),
-                request.getScore()
-        );
+        List<UniversityMajor> list =
+                universityMajorRepository
+                        .findByCareerIdAndScoreRequiredLessThanEqualOrderByScoreRequiredDesc(
+                                request.getCareerId(),
+                                request.getScore()
+                        );
+
         return list.stream().map(
                 u -> UniversityResponseDTO.builder()
                         .universityName(u.getUniversity().getName())
                         .careerName(u.getCareer().getName())
                         .scoreRequired(u.getScoreRequired())
-                .build()
+
+                        .region(u.getUniversity().getRegion())
+                        .type(u.getUniversity().getType())
+                        .tuitionFee(u.getUniversity().getTuitionFee())
+
+                        .build()
         ).toList();
     }
 }

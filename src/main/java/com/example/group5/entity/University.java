@@ -19,4 +19,13 @@ public class University {
     private Long id;
 
     private String name;
+
+    @Column(name = "region")
+    private String region;
+
+    @Column(name = "type")
+    private String type;
+
+    @Column(name = "tuition_fee")
+    private Double tuitionFee;
 }

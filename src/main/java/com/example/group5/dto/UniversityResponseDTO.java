@@ -14,4 +14,7 @@ public class UniversityResponseDTO {
     private String universityName;
     private String careerName;
     private Double scoreRequired;
+    private String region;
+    private String type;
+    private Double tuitionFee;
 }
