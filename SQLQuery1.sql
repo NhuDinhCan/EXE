@@ -176,3 +176,158 @@ AND um.score_required <= 26
 ORDER BY um.score_required DESC;
 
 DROP TABLE IF EXISTS university_major;
+
+use exe
+DROP TABLE IF EXISTS user_has_role;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS roles;
+CREATE TABLE roles (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+    name NVARCHAR(50) UNIQUE NOT NULL
+);
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+    email NVARCHAR(255) UNIQUE NOT NULL,
+    password NVARCHAR(255) NOT NULL,
+    first_name NVARCHAR(255) NOT NULL,
+    last_name NVARCHAR(255) NOT NULL,
+    address NVARCHAR(255),
+    birthday DATE,
+    phone NVARCHAR(20),
+    avatar NVARCHAR(255)
+);
+CREATE TABLE user_has_role (
+    id BIGINT PRIMARY KEY IDENTITY(1,1),
+    user_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
+
+INSERT INTO roles(name) VALUES
+('ADMIN'),
+('USER'),
+('MENTOR');
+
+INSERT INTO users(email, password, first_name, last_name, address, birthday, phone, avatar)
+VALUES
+('admin@gmail.com', '123456', N'Admin', N'User', N'Hà Nội', '2000-01-01', '0123456789', NULL),
+
+('user1@gmail.com', '123456', N'Nguyễn', N'Văn A', N'Hà Nội', '2002-05-10', '0987654321', NULL),
+
+('mentor1@gmail.com', '123456', N'Trần', N'Văn Mentor', N'Hồ Chí Minh', '1998-08-20', '0911222333', NULL);
+
+-- admin → ADMIN
+INSERT INTO user_has_role(user_id, role_id) VALUES
+(1, 1);
+
+-- user → USER
+INSERT INTO user_has_role(user_id, role_id) VALUES
+(2, 2);
+
+-- mentor → MENTOR
+INSERT INTO user_has_role(user_id, role_id) VALUES
+(3, 3);
+
+
+CREATE TABLE conversation (
+    id BIGINT IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    mentor_id BIGINT NOT NULL,
+    created_at DATETIME DEFAULT GETDATE(),
+
+    CONSTRAINT uq_conversation UNIQUE(user_id, mentor_id)
+);
+
+DROP TABLE message;
+
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='conversation' AND xtype='U')
+BEGIN
+    CREATE TABLE conversation (
+        id BIGINT IDENTITY PRIMARY KEY,
+        user_id BIGINT NOT NULL,
+        mentor_id BIGINT NOT NULL,
+        created_at DATETIME DEFAULT GETDATE()
+    );
+END
+
+
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='message' AND xtype='U')
+BEGIN
+    CREATE TABLE message (
+        id BIGINT IDENTITY PRIMARY KEY,
+        conversation_id BIGINT NOT NULL,
+        sender_id BIGINT NOT NULL,
+        content NVARCHAR(MAX),
+        created_at DATETIME DEFAULT GETDATE(),
+
+        FOREIGN KEY (conversation_id) REFERENCES conversation(id),
+        FOREIGN KEY (sender_id) REFERENCES users(id)
+    );
+END
+
+EXEC sp_rename 'message.sender_id', 'sender_email', 'COLUMN';
+select * from users
+select * from user_has_role
+select * from roles
+SELECT * FROM conversation WHERE user_id = ? AND mentor_id = ?;
+select * from conversation
+select * from message
+DELETE FROM conversation;
+WITH CTE AS (
+    SELECT *,
+           ROW_NUMBER() OVER(PARTITION BY user_id, mentor_id ORDER BY id) AS rn
+    FROM conversation
+)
+DELETE FROM CTE
+WHERE rn > 1;
+
+DELETE FROM message;
+DELETE FROM conversation;
+DBCC CHECKIDENT('conversation', RESEED, 0);
+DBCC CHECKIDENT('message', RESEED, 0)
+DELETE FROM users;
+
+DELETE FROM message;
+DELETE FROM conversation;
+DELETE FROM user_has_role;
+DELETE FROM users;
+DBCC CHECKIDENT('users', RESEED, 0);
+DBCC CHECKIDENT('conversation', RESEED, 0);
+EXEC sp_help 'conversation';
+ALTER TABLE message ALTER COLUMN sender_email NVARCHAR(255) NOT NULL;
+ALTER TABLE message DROP CONSTRAINT FK__message__sender___6754599E;
+
+-- Nếu cột conversation_id đang là nvarchar hoặc kiểu khác, hãy sửa nó:
+ALTER TABLE message ALTER COLUMN conversation_id BIGINT;
+
+SELECT * FROM university_major um
+JOIN university u ON um.university_id = u.id
+WHERE um.career_id = 1 AND um.score_required <= 27;
+
+ALTER TABLE university ADD region NVARCHAR(50);
+ALTER TABLE university ADD type NVARCHAR(50);
+ALTER TABLE university ADD tuition_fee FLOAT;
+
+-- Cập nhật dữ liệu mẫu để test
+UPDATE university SET region = 'north', type = 'public', tuition_fee = 20 WHERE id = 1;
+-- Làm tương tự cho các ID khác...
+
+DELETE FROM university WHERE region IS NULL;
+SELECT id, name, region, type, tuition_fee FROM university;
+
+SELECT um.id, u.name AS university_name, um.career_id, um.score_required
+FROM university_major um
+INNER JOIN university u ON um.university_id = u.id;
+DELETE FROM university_major;
+DBCC CHECKIDENT ('university_major', RESEED, 0);
+INSERT INTO university_major(university_id, career_id, score_required) VALUES
+(1,1,26), (2,1,27), (3,1,25), (6,1,26), -- Career 1: Quản trị kinh doanh
+(1,2,26), (3,2,25), (4,2,25.5), (6,2,26), -- Career 2: Kế toán
+(1,3,25.5), (4,3,26), (5,3,25), (6,3,26.5); -- Career 3: Tài chính
+
+select * from roles
+
+SELECT MAX(id) AS max_id FROM users;
+DBCC CHECKIDENT ('users', RESEED, 2);

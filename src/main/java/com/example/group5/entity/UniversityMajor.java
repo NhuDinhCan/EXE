@@ -24,5 +24,6 @@ public class UniversityMajor {
     @JoinColumn(name = "career_id")
     private Career career;
 
+    @Column(name = "score_required")
     private Double scoreRequired;
 }

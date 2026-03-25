@@ -16,6 +16,7 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Lob
     @Column(columnDefinition = "NVARCHAR(MAX)")
     private String content;
 }
